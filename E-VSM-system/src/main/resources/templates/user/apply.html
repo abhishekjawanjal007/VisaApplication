@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply Visa | Visa Management System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><defs><radialGradient id="a" cx="50%" cy="0%" r="100%"><stop offset="0%" stop-color="rgba(255,255,255,0.1)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><rect width="100" height="20" fill="url(%23a)"/></svg>') repeat-x;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .form-section {
+            background: #f8f9ff;
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 8px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .radio-item input[type="radio"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .submit-section {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 30px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #764ba2;
+            transform: translateX(-5px);
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        .payment-info {
+            background: #e8f4fd;
+            border: 2px solid #3498db;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .payment-info h3 {
+            color: #2980b9;
+            margin-bottom: 10px;
+        }
+
+        .visa-fee {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                margin: 10px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .form-container {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            z-index: 1;
+        }
+
+        .input-icon input {
+            padding-left: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-passport"></i> Visa Application</h1>
+            <p>Complete your visa application with accurate information</p>
+        </div>
+        
+        <div class="form-container">
+            <form th:action="@{/user/apply}" method="post" th:object="${visaApplication}" id="visaForm">
+                <div class="form-grid">
+                    <!-- Personal Information Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-user"></i>
+                            Personal Information
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label for="fullName">Full Name <span class="required">*</span></label>
+                            <div class="input-icon">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="fullName" th:field="*{fullName}" 
+                                       placeholder="Enter your full name as per passport" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="dateOfBirth">Date of Birth <span class="required">*</span></label>
+                                <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Gender <span class="required">*</span></label>
+                                <div class="radio-group">
+                                    <div class="radio-item">
+                                        <input type="radio" id="male" th:field="*{gender}" value="MALE" required>
+                                        <label for="male">Male</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" id="female" th:field="*{gender}" value="FEMALE" required>
+                                        <label for="female">Female</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" id="other" th:field="*{gender}" value="OTHER" required>
+                                        <label for="other">Other</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="nationality">Nationality <span class="required">*</span></label>
+                            <select id="nationality" th:field="*{nationality}" required>
+                                <option value="">Select your nationality</option>
+                                <option value="Australia">Australia</option>
+                                <option value="Brazil">Brazil</option>
+                                <option value="Canada">Canada</option>
+                                <option value="China">China</option>
+                                <option value="France">France</option>
+                                <option value="Germany">Germany</option>
+                                <option value="India" selected>India</option>
+                                <option value="Italy">Italy</option>
+                                <option value="Japan">Japan</option>
+                                <option value="Mexico">Mexico</option>
+                                <option value="Netherlands">Netherlands</option>
+                                <option value="Russia">Russia</option>
+                                <option value="South Africa">South Africa</option>
+                                <option value="United Kingdom">United Kingdom</option>
+                                <option value="United States">United States</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Passport Information Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-passport"></i>
+                            Passport Information
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label for="passportNumber">Passport Number <span class="required">*</span></label>
+                            <div class="input-icon">
+                                <i class="fas fa-id-card"></i>
+                                <input type="text" id="passportNumber" th:field="*{passportNumber}" 
+                                       placeholder="Enter passport number" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="passportIssueDate">Issue Date <span class="required">*</span></label>
+                                <input type="date" id="passportIssueDate" th:field="*{passportIssueDate}" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="passportExpiryDate">Expiry Date <span class="required">*</span></label>
+                                <input type="date" id="passportExpiryDate" th:field="*{passportExpiryDate}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visa Information Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-plane"></i>
+                            Visa Information
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label for="visaType">Visa Type <span class="required">*</span></label>
+                            <select id="visaType" th:field="*{visaType}" required onchange="updateVisaFee()">
+                                <option value="">Select visa type</option>
+                                <option value="TOURIST">Tourist Visa - ₹2,000</option>
+                                <option value="BUSINESS">Business Visa - ₹5,000</option>
+                                <option value="STUDENT">Student Visa - ₹3,000</option>
+                                <option value="WORK">Work Visa - ₹8,000</option>
+                                <option value="TRANSIT">Transit Visa - ₹1,000</option>
+                                <option value="MEDICAL">Medical Visa - ₹4,000</option>
+                            </select>
+                        </div>
+                        
+                        <div id="feeDisplay" class="payment-info" style="display: none;">
+                            <h3><i class="fas fa-rupee-sign"></i> Processing Fee</h3>
+                            <div class="visa-fee" id="feeAmount">₹0</div>
+                            <p>Payment will be processed securely through Razorpay</p>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="plannedArrival">Planned Arrival <span class="required">*</span></label>
+                                <input type="date" id="plannedArrival" th:field="*{plannedArrival}" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="plannedDeparture">Planned Departure</label>
+                                <input type="date" id="plannedDeparture" th:field="*{plannedDeparture}">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="purpose">Purpose of Visit</label>
+                            <textarea id="purpose" th:field="*{purpose}" 
+                                      placeholder="Please describe the purpose of your visit"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-address-book"></i>
+                            Contact Information
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address <span class="required">*</span></label>
+                            <div class="input-icon">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="email" th:field="*{email}" 
+                                       placeholder="Enter your email address" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Phone Number <span class="required">*</span></label>
+                            <div class="input-icon">
+                                <i class="fas fa-phone"></i>
+                                <input type="tel" id="phone" th:field="*{phone}" 
+                                       placeholder="Enter your phone number" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Section -->
+                    <div class="submit-section">
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-paper-plane"></i>
+                            Submit Application & Pay
+                        </button>
+                        
+                        <div>
+                            <a class="back-link" th:href="@{/user/dashboard}">
+                                <i class="fas fa-arrow-left"></i>
+                                Back to Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Hidden forms for payment success/failure -->
+            <form id="paymentSuccessForm" th:action="@{/user/payment-success}" method="post" style="display: none;">
+                <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+                <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+                <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+                <input type="hidden" name="applicationId" id="applicationId">
+            </form>
+
+            <form id="paymentFailureForm" th:action="@{/user/payment-failure}" method="post" style="display: none;">
+                <input type="hidden" name="applicationId" id="failureApplicationId">
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Visa fee mapping
+        const visaFees = {
+            'TOURIST': 2000,
+            'BUSINESS': 5000,
+            'STUDENT': 3000,
+            'WORK': 8000,
+            'TRANSIT': 1000,
+            'MEDICAL': 4000
+        };
+
+        // Update visa fee display
+        function updateVisaFee() {
+            const visaType = document.getElementById('visaType').value;
+            const feeDisplay = document.getElementById('feeDisplay');
+            const feeAmount = document.getElementById('feeAmount');
+            
+            if (visaType && visaFees[visaType]) {
+                feeAmount.textContent = '₹' + visaFees[visaType].toLocaleString();
+                feeDisplay.style.display = 'block';
+            } else {
+                feeDisplay.style.display = 'none';
+            }
+        }
+
+        // Set minimum dates for date inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            const plannedArrival = document.getElementById('plannedArrival');
+            const plannedDeparture = document.getElementById('plannedDeparture');
+            const passportExpiry = document.getElementById('passportExpiryDate');
+            
+            // Set minimum arrival date to today
+            plannedArrival.min = today;
+            
+            // Update departure minimum when arrival changes
+            plannedArrival.addEventListener('change', function() {
+                plannedDeparture.min = this.value;
+            });
+            
+            // Set minimum passport expiry to today
+            passportExpiry.min = today;
+            
+            // Generate unique passport number placeholder
+            const passportInput = document.getElementById('passportNumber');
+            const randomSuffix = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+            passportInput.placeholder = `e.g., AB${randomSuffix}`;
+            
+            // Form validation
+            const form = document.getElementById('visaForm');
+            form.addEventListener('submit', function(e) {
+                const passportExpiry = new Date(document.getElementById('passportExpiryDate').value);
+                const plannedArrival = new Date(document.getElementById('plannedArrival').value);
+                
+                if (passportExpiry <= plannedArrival) {
+                    e.preventDefault();
+                    alert('Passport expiry date must be after your planned arrival date.');
+                    return false;
+                }
+            });
+        });
+
+        // Razorpay payment integration
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if payment should be initiated
+            const showPayment = /*[[${showPayment}]]*/ false;
+            
+            if (showPayment) {
+                const options = {
+                    key: /*[[${razorpayKeyId}]]*/ '',
+                    amount: /*[[${amount}]]*/ 0,
+                    currency: /*[[${currency}]]*/ 'INR',
+                    name: 'Visa Management System',
+                    description: 'Visa Application Processing Fee',
+                    image: '/images/logo.png', // Add your logo URL
+                    order_id: /*[[${orderId}]]*/ '',
+                    handler: function (response) {
+                        // Payment successful
+                        document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+                        document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+                        document.getElementById('razorpay_signature').value = response.razorpay_signature;
+                        document.getElementById('applicationId').value = /*[[${applicationId}]]*/ 0;
+                        document.getElementById('paymentSuccessForm').submit();
+                    },
+                    prefill: {
+                        name: /*[[${userName}]]*/ '',
+                        email: /*[[${userEmail}]]*/ '',
+                        contact: /*[[${userPhone}]]*/ ''
+                    },
+                    notes: {
+                        application_id: /*[[${applicationId}]]*/ 0
+                    },
+                    theme: {
+                        color: '#667eea'
+                    },
+                    modal: {
+                        ondismiss: function() {
+                            // Payment cancelled or failed
+                            document.getElementById('failureApplicationId').value = /*[[${applicationId}]]*/ 0;
+                            document.getElementById('paymentFailureForm').submit();
+                        }
+                    }
+                };
+                
+                // Open Razorpay checkout
+                const rzp = new Razorpay(options);
+                rzp.on('payment.failed', function (response) {
+                    // Payment failed
+                    document.getElementById('failureApplicationId').value = /*[[${applicationId}]]*/ 0;
+                    document.getElementById('paymentFailureForm').submit();
+                });
+                
+                // Auto-open the payment modal
+                setTimeout(function() {
+                    rzp.open();
+                }, 500);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | Visa Management System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .application-summary {
+            background: #f8f9ff;
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 30px;
+        }
+
+        .summary-title {
+            color: #667eea;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .summary-value {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .payment-section {
+            background: #e8f4fd;
+            border: 2px solid #3498db;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .payment-section h3 {
+            color: #2980b9;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .visa-fee {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 20px 0;
+        }
+
+        .payment-description {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .btn-pay {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3);
+            margin: 10px;
+            min-width: 200px;
+        }
+
+        .btn-pay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-pay:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-back {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .security-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .content {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .visa-fee {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-credit-card"></i> Payment</h1>
+            <p>Complete your visa application payment</p>
+        </div>
+        
+        <div class="content">
+            <!-- Application Summary -->
+            <div class="application-summary">
+                <h3 class="summary-title">
+                    <i class="fas fa-file-alt"></i>
+                    Application Summary
+                </h3>
+                <div class="summary-grid">
+                    <div>
+                        <div class="summary-item">
+                            <span class="summary-label">Full Name:</span>
+                            <span class="summary-value" th:text="${visaApplication.fullName}">John Doe</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Nationality:</span>
+                            <span class="summary-value" th:text="${visaApplication.nationality}">India</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Passport Number:</span>
+                            <span class="summary-value" th:text="${visaApplication.passportNumber}">AB123456</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="summary-item">
+                            <span class="summary-label">Visa Type:</span>
+                            <span class="summary-value" th:text="${visaApplication.visaType}">TOURIST</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Planned Arrival:</span>
+                            <span class="summary-value" th:text="${#temporals.format(visaApplication.plannedArrival, 'dd/MM/yyyy')}">01/01/2025</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Email:</span>
+                            <span class="summary-value" th:text="${visaApplication.email}">john@example.com</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Section -->
+            <div class="payment-section">
+                <h3><i class="fas fa-rupee-sign"></i> Processing Fee</h3>
+                <div class="visa-fee" th:text="'₹' + ${amountInRupees}">₹2,000</div>
+                <p class="payment-description">
+                    Secure payment powered by Razorpay<br>
+                    <small>All major cards, UPI, Net Banking, and Wallets accepted</small>
+                </p>
+                
+                <button id="payBtn" class="btn-pay">
+                    <i class="fas fa-lock"></i> Pay Securely Now
+                </button>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Processing payment...</p>
+                </div>
+            </div>
+
+            <div class="security-info">
+                <i class="fas fa-shield-alt"></i>
+                <strong>Secure Payment:</strong> Your payment information is encrypted and secure. 
+                We use industry-standard SSL encryption to protect your data.
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a th:href="@{/user/dashboard}" class="btn-back">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        
+        // Application data from Thymeleaf
+        const applicationId = /*[[${visaApplication.id}]]*/ 0;
+        const amount = /*[[${amount}]]*/ 0;
+        const razorpayKeyId = /*[[${razorpayKeyId}]]*/ '';
+        const userName = /*[[${userName}]]*/ '';
+        const userEmail = /*[[${userEmail}]]*/ '';
+        const userPhone = /*[[${userPhone}]]*/ '';
+        
+        const payBtn = document.getElementById('payBtn');
+        const loading = document.getElementById('loading');
+        
+        payBtn.addEventListener('click', function() {
+            initiatePayment();
+        });
+        
+        async function initiatePayment() {
+            try {
+                // Disable button and show loading
+                payBtn.disabled = true;
+                loading.style.display = 'block';
+                
+                // Create order
+                const orderResponse = await fetch('/user/create-order', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `applicationId=${applicationId}`
+                });
+                
+                const orderData = await orderResponse.json();
+                
+                if (orderData.error) {
+                    throw new Error(orderData.error);
+                }
+                
+                // Configure Razorpay options
+                const options = {
+                    key: razorpayKeyId,
+                    amount: orderData.amount,
+                    currency: orderData.currency,
+                    name: 'Visa Management System',
+                    description: 'Visa Application Processing Fee',
+                    order_id: orderData.orderId,
+                    handler: function(response) {
+                        verifyPayment(response);
+                    },
+                    prefill: {
+                        name: userName,
+                        email: userEmail,
+                        contact: userPhone
+                    },
+                    notes: {
+                        application_id: applicationId
+                    },
+                    theme: {
+                        color: '#667eea'
+                    },
+                    modal: {
+                        ondismiss: function() {
+                            // Re-enable button when modal is dismissed
+                            payBtn.disabled = false;
+                            loading.style.display = 'none';
+                        }
+                    }
+                };
+                
+                // Create Razorpay instance and open
+                const rzp = new Razorpay(options);
+                
+                rzp.on('payment.failed', function(response) {
+                    alert('Payment failed: ' + response.error.description);
+                    payBtn.disabled = false;
+                    loading.style.display = 'none';
+                });
+                
+                // Hide loading and open payment modal
+                loading.style.display = 'none';
+                rzp.open();
+                
+            } catch (error) {
+                console.error('Payment initiation failed:', error);
+                alert('Failed to initiate payment: ' + error.message);
+                payBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+        
+        async function verifyPayment(paymentResponse) {
+            try {
+                loading.style.display = 'block';
+                
+                const verifyResponse = await fetch('/user/verify-payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `razorpay_payment_id=${paymentResponse.razorpay_payment_id}&` +
+                          `razorpay_order_id=${paymentResponse.razorpay_order_id}&` +
+                          `razorpay_signature=${paymentResponse.razorpay_signature}&` +
+                          `applicationId=${applicationId}`
+                });
+                
+                const verifyData = await verifyResponse.json();
+                
+                if (verifyData.success) {
+                    // Payment successful
+                    alert('Payment successful! Your visa application has been submitted.');
+                    window.location.href = '/user/dashboard';
+                } else {
+                    throw new Error(verifyData.message || 'Payment verification failed');
+                }
+                
+            } catch (error) {
+                console.error('Payment verification failed:', error);
+                alert('Payment verification failed: ' + error.message);
+                payBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+        
+        /*]]>*/
+    </script>
+</body>
+</html>

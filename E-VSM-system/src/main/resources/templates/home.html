@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Visa Management System</title>
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f7fa;
+      color: #333;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    header {
+      background-color: #0044cc;
+      padding: 15px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    nav ul {
+      display: flex;
+      justify-content: center;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav ul li {
+      margin: 0 20px;
+    }
+
+    nav ul li a {
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      transition: color 0.3s ease;
+    }
+
+    nav ul li a:hover {
+      color: #ffcc00;
+    }
+
+    /* Hero Section */
+    #hero {
+      position: relative;
+      height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/visa-banner.jpg') no-repeat center center/cover;
+    }
+
+    .hero-text h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .hero-text p {
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+    }
+
+    .hero-text button {
+      background-color: #ff6600;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .hero-text button:hover {
+      background-color: #e55c00;
+    }
+
+    section {
+      padding: 60px 20px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 40px;
+    }
+
+    /* About Section */
+    #about .content {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+    }
+
+    #about .content img {
+      width: 300px;
+      height: 300px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    #about .text {
+      max-width: 600px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    /* Services */
+    #services .service-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+    }
+
+    .service-card {
+      background-color: white;
+      border-radius: 8px;
+      padding: 30px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .service-card img {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 20px;
+    }
+
+    .service-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .service-card p {
+      font-size: 1rem;
+      color: #555;
+    }
+
+    /* Events Section */
+    #events .events-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+    }
+
+    .event-card {
+      background-color: white;
+      border-radius: 8px;
+      padding: 20px;
+      width: 400px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .event-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .event-card h3 {
+      font-size: 1.5rem;
+      margin-top: 15px;
+    }
+
+    .event-card p {
+      font-size: 1rem;
+      margin-top: 10px;
+      color: #555;
+    }
+
+    .event-card button {
+      background-color: #0044cc;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      margin-top: 15px;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .event-card button:hover {
+      background-color: #0033a1;
+    }
+
+    /* Footer */
+    footer {
+      background-color: #0044cc;
+      color: white;
+      padding: 20px 10px;
+      text-align: center;
+    }
+
+    footer a {
+      color: #ffd700;
+      font-weight: bold;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      #about .content {
+        flex-direction: column;
+      }
+
+      #services .service-cards, 
+      #events .events-list {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .service-card, .event-card {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <nav>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="/admin/dashboard">Admin</a></li>
+        <li><a href="/login">SignIn</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero">
+    <div class="hero-text">
+      <h1>Welcome to Visa Management System</h1>
+      <p>Your trusted partner for visa applications, tracking and services.</p>
+      <button onclick="window.location.href='#services'">Explore Services</button>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <h2>About Us</h2>
+    <div class="content">
+      <img src="/images/about-visa.png" alt="Visa Process" style=" width: 40%; height: auto;">
+      <div class="text">
+        <p>
+          We simplify the visa application process, track your application progress,
+          and keep you updated with the latest immigration policies. We aim to assist individuals and organizations to
+          navigate visa-related formalities with ease and confidence.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services">
+    <h2>Our Services</h2>
+    <div class="service-cards">
+      <div class="service-card">
+        <img src="images/application-icon.png" alt="Visa Application" style=" width: 105%; height: auto;">
+        <h3>Visa Application</h3>
+        <p>Apply for a visa online with step-by-step guidance and support.</p>
+      </div>
+      <div class="service-card">
+        <img src="images/status-icon.png" alt="Track Status" style=" width: 60%; height: auto;">
+        <h3>Track Status</h3>
+        <p>Check the status of your visa application in real-time.</p>
+      </div>
+      <div class="service-card">
+        <img src="images/history-icon.png" alt="Visa History" style=" width: 60%; height: auto;">
+        <h3>Visa History</h3>
+        <p>Access your past applications and approval history anytime.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Events -->
+  <section id="events">
+    <h2>Upcoming Events</h2>
+    <div class="events-list">
+      <div class="event-card">
+        <img src="images/event1.jpg" alt="Visa Expo 2025">
+        <h3>Visa Expo 2025</h3>
+        <p>Join the largest visa expo of the year to explore global opportunities.</p>
+        <button onclick="window.location.href='#'">Learn More</button>
+      </div>
+      <div class="event-card">
+        <img src="images/webinar.jpg" alt="Policy Webinar">
+        <h3>Immigration Policy Webinar</h3>
+        <p>Stay updated on immigration changes in our expert-led online webinar.</p>
+        <button onclick="window.location.href='#'">Register Now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Visa Management System | <a href="#contact">Contact Us</a> | <a href="#privacy">Privacy Policy</a></p>
+  </footer>
+
+</body>
+</html>

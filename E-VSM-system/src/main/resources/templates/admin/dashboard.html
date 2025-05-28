@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(to right, #eef2f3, #8e9eab);
+            min-height: 100vh;
+            padding-top: 40px;
+        }
+        .dashboard-header {
+            background-color: #ffffff;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .dashboard-header h2 {
+            margin: 0;
+            font-weight: 600;
+        }
+        .dashboard-header i {
+            font-size: 1.5rem;
+            color: #0d6efd;
+            margin-right: 10px;
+        }
+        .btn-group-custom a {
+            margin-right: 10px;
+        }
+        .table thead th {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .badge {
+            padding: 0.5em 0.8em;
+            font-size: 0.85em;
+        }
+        .table td, .table th {
+            vertical-align: middle;
+        }
+        .action-icons a {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        .action-icons a:hover {
+            transform: scale(1.1);
+            transition: 0.2s;
+        }
+        .search-input {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="dashboard-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-user-shield"></i>
+            <h2>Admin Dashboard</h2>
+        </div>
+        <div class="btn-group-custom">
+            <a class="btn btn-outline-success" th:href="@{/}"><i class="fas fa-home"></i> Home</a>
+            <a class="btn btn-outline-primary" th:href="@{/admin/users}"><i class="fas fa-users"></i> Users</a>
+            <a class="btn btn-danger" th:href="@{/admin/export-pdf}"><i class="fas fa-file-pdf"></i> Download Reports</a>
+            <a href="#" class="btn btn-outline-danger"
+               th:attr="data-logout-url=@{/admin/logout}"
+               onclick="confirmLogout(this)">
+               <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="search-input">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search applications..." onkeyup="searchTable()">
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover bg-white shadow-sm">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>User</th>
+                    <th>Name</th>
+                    <th>Nationality</th>
+                    <th>Passport</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="applicationsTable">
+                <tr th:each="app, iterStat : ${applications}">
+                    <td th:text="${iterStat.index + 1}"></td>
+                    <td th:text="${app.user != null ? app.user.email : 'N/A'}"></td>
+                    <td th:text="${app.fullName}"></td>
+                    <td th:text="${app.nationality}"></td>
+                    <td th:text="${app.passportNumber}"></td>
+                    <td>
+                        <span th:classappend="'badge ' + (${app.status} == 'Approved' ? 'bg-success' : (${app.status} == 'Rejected' ? 'bg-danger' : 'bg-secondary'))"
+                              th:text="${app.status}"></span>
+                    </td>
+                    <td class="action-icons">
+                        <a href="#" class="text-success" th:attr="data-action-url=@{'/admin/approve/' + ${app.id}}" onclick="confirmAction(this)" title="Approve">
+                            <i class="fas fa-check-circle"></i>
+                        </a>
+                        <a href="#" class="text-warning" th:attr="data-action-url=@{'/admin/reject/' + ${app.id}}" onclick="confirmAction(this)" title="Reject">
+                            <i class="fas fa-times-circle"></i>
+                        </a>
+                        <a href="#" class="text-danger" th:attr="data-action-url=@{'/admin/delete/' + ${app.id}}" onclick="confirmAction(this)" title="Delete">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="7" class="text-center">
+                        <strong>Total Applications: <span th:text="${#lists.size(applications)}"></span></strong>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="confirmModalLabel">Confirm Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">Are you sure you want to proceed with this action?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a id="confirmActionBtn" class="btn btn-primary">Yes, Proceed</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function searchTable() {
+        const searchInput = document.getElementById("searchInput").value.toLowerCase();
+        const rows = document.getElementById("applicationsTable").getElementsByTagName("tr");
+        for (let i = 0; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName("td");
+            let match = false;
+            for (let j = 0; j < cells.length; j++) {
+                const cell = cells[j];
+                if (cell && cell.textContent.toLowerCase().includes(searchInput)) {
+                    match = true;
+                    break;
+                }
+            }
+            rows[i].style.display = match ? "" : "none";
+        }
+    }
+
+    function confirmAction(anchor) {
+        const url = anchor.getAttribute("data-action-url");
+        document.getElementById("confirmActionBtn").setAttribute("href", url);
+        document.getElementById("confirmModalLabel").textContent = "Confirm Action";
+        document.querySelector("#confirmModal .modal-body").textContent = "Are you sure you want to proceed with this action?";
+        document.getElementById("confirmActionBtn").textContent = "Yes, Proceed";
+        new bootstrap.Modal(document.getElementById("confirmModal")).show();
+    }
+
+    function confirmLogout(anchor) {
+        const logoutUrl = anchor.getAttribute("data-logout-url");
+        document.getElementById("confirmActionBtn").setAttribute("href", logoutUrl);
+        document.getElementById("confirmModalLabel").textContent = "Confirm Logout";
+        document.querySelector("#confirmModal .modal-body").textContent = "Are you sure you want to logout?";
+        document.getElementById("confirmActionBtn").textContent = "Yes, Logout";
+        new bootstrap.Modal(document.getElementById("confirmModal")).show();
+    }
+</script>
+
+</body>
+</html>
